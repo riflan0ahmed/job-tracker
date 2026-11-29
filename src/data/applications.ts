@@ -22,8 +22,34 @@ function isJobApplication(value: unknown): value is JobApplication {
 }
 
 export type LoadResult =
-  | { ok: true; applications: JobApplication[] }
+  | {
+      ok: true;
+      applications: JobApplication[];
+      /**
+       * Replaces the saved list. Throws without writing if the saved data no
+       * longer matches this load. Also throws if storage is blocked or full.
+       */
+      save: (next: readonly JobApplication[]) => void;
+    }
   | { ok: false; error: string };
+
+// Keep this private, so only a successful load can provide `save`.
+function createLoadSuccess(
+  applications: JobApplication[],
+  saved: string | null,
+): LoadResult {
+  return {
+    ok: true,
+    applications,
+    save(next) {
+      // This can't catch a change made between the check and the write.
+      if (localStorage.getItem(STORAGE_KEY) !== saved) {
+        throw new Error('Saved data changed after it was loaded.');
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    },
+  };
+}
 
 /** Missing data is an empty list. Unreadable or invalid data is an error. */
 export function loadApplications(): LoadResult {
@@ -34,23 +60,15 @@ export function loadApplications(): LoadResult {
     return { ok: false, error: 'Your browser blocked access to saved data.' };
   }
 
-  if (saved === null) return { ok: true, applications: [] };
+  if (saved === null) return createLoadSuccess([], saved);
 
   try {
     const parsed: unknown = JSON.parse(saved);
     if (Array.isArray(parsed) && parsed.every(isJobApplication)) {
-      return { ok: true, applications: parsed };
+      return createLoadSuccess(parsed, saved);
     }
   } catch {
     // Invalid JSON gets the same error as data with the wrong shape.
   }
   return { ok: false, error: 'Your saved data is invalid.' };
-}
-
-/**
- * Only pass a list based on a successful load, or saved data could be lost.
- * Throws if the browser blocks storage or its quota is full.
- */
-export function saveApplications(applications: JobApplication[]): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(applications));
 }

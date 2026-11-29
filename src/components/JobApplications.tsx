@@ -1,9 +1,5 @@
 import { createSignal, createStore, For, reconcile, Show } from 'solid-js';
-import {
-  loadApplications,
-  saveApplications,
-  type JobApplication,
-} from '../data/applications';
+import { loadApplications, type JobApplication } from '../data/applications';
 
 export default function JobApplications() {
   const initial = loadApplications();
@@ -50,7 +46,7 @@ export default function JobApplications() {
 
     // Save first, so the list never shows an entry that wasn't saved.
     try {
-      saveApplications(next);
+      current.save(next);
     } catch {
       setError('Could not save the application. Check your browser storage.');
       return;
