@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit",
     "serve": "vite preview",
     "test": "vitest",
-    "lint": "oxlint src"
+    "lint": "oxlint src --deny-warnings"
   },
   "license": "MIT",
   "devDependencies": {
