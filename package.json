@@ -9,10 +9,12 @@
     "typecheck": "tsc --noEmit",
     "serve": "vite preview",
     "test": "vitest",
-    "lint": "oxlint src --deny-warnings"
+    "lint": "oxlint src --deny-warnings",
+    "test:e2e": "playwright test"
   },
   "license": "MIT",
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@solidjs/diagnostics": "^2.0.0",
     "@solidjs/testing-library": "^1.0.0-rc.2",
     "@solidjs/vite-plugin": "^3.0.0",
