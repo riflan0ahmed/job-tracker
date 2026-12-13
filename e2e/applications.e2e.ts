@@ -52,4 +52,18 @@ test('broken saved data shows an error and is not changed', async ({ page }) => 
   await expect(page.getByRole('button', { name: 'Add application' })).toBeDisabled();
   await expect(page.getByText('Applications unavailable.')).toBeVisible();
   expect(await savedText(page)).toBe('broken');
+
+  // Submit anyway. requestSubmit() bypasses the disabled button, so this
+  // checks that the submit handler itself refuses to save.
+  await fillForm(page, 'Acme', 'Engineer');
+  await page.locator('form').evaluate((form: HTMLFormElement) => form.requestSubmit());
+  expect(await savedText(page)).toBe('broken');
+
+  await page.reload();
+
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'Could not load your applications.' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add application' })).toBeDisabled();
+  expect(await savedText(page)).toBe('broken');
 });
