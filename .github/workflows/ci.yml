@@ -28,3 +28,7 @@ jobs:
       # The test script starts watch mode; --run runs the tests once.
       - run: npm test -- --run
       - run: npm run build
+      # Chromium matching the installed Playwright, plus its system libraries.
+      - run: npx playwright install --with-deps chromium
+      # --forbid-only fails the run if a test.only was left in.
+      - run: npm run test:e2e -- --forbid-only
