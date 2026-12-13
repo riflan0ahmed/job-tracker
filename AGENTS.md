@@ -117,5 +117,7 @@ No backend; use localStorage.
 - Propose a short plan and wait for approval.
 - Build only the requested feature.
 - Ask before adding a dependency.
+- Don't add a `Co-Authored-By: Claude` line, or any other AI
+  attribution, to commit messages.
 - Before finishing, run the type check and build,
   and report the results.
